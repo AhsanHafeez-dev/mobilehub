@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id                String   @id @default(cuid())
+  name              String
+  slug              String   @unique
+  description       String
+  price             Float
+  category          String
+  imageUrl          String
+  cloudinaryPublicId String?
+  inStock           Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([category])
+  @@index([inStock])
+  @@index([createdAt])
+}
+
+model Order {
+  id              String   @id @default(cuid())
+  orderNumber     String   @unique
+  customerName    String
+  phone           String
+  city            String
+  address         String
+  notes           String?
+  items           Json
+  totalAmount     Float
+  paymentMethod   String
+  transactionId   String?
+  paymentProofUrl String?
+  status          String   @default("PENDING")
+  syncedToSheet   Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status])
+  @@index([syncedToSheet])
+  @@index([createdAt])
+}

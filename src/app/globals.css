@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Font variables (--font-inter, --font-montserrat, --font-marker) are injected
+ * by next/font in src/app/layout.tsx and consumed by tailwind.config.ts.
+ * Fallbacks here keep the app readable before the webfont CSS is applied.
+ */
+:root {
+  color-scheme: dark;
+  --color-navy: #0a192f;
+  --color-navy-deep: #061225;
+  --color-accent: #ff6b00;
+  --color-muted: #b0b0b0;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-navy font-sans text-white antialiased;
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background-color: #ff6b00;
+    color: #061225;
+  }
+
+  :focus-visible {
+    outline: 2px solid #ff6b00;
+    outline-offset: 2px;
+  }
+
+  /* Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #17325c #0a192f;
+  }
+
+  /* Chromium / Safari */
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: #0a192f;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: #17325c;
+    border: 2px solid #0a192f;
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: #ff6b00;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-navy-950 transition-all duration-200 hover:bg-accent-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-accent;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-hairline bg-navy-700 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:border-accent/60 hover:bg-navy-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors duration-200 hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .card {
+    @apply rounded-2xl border border-hairline bg-navy-800 shadow-card;
+  }
+
+  .input {
+    @apply min-h-[44px] w-full rounded-lg border border-hairline bg-navy-950/60 px-3.5 py-2.5 text-sm text-white transition-colors placeholder:text-muted/60 hover:border-white/25 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full border border-hairline px-2.5 py-1 text-[11px] font-semibold uppercase leading-none tracking-wide;
+  }
+
+  .section-title {
+    @apply font-display text-2xl font-extrabold uppercase leading-tight tracking-tight text-white sm:text-3xl;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .glass-panel {
+    @apply border border-hairline bg-navy-800/80 shadow-card backdrop-blur-xl;
+  }
+
+  /* Named aliases for the keyframes declared in tailwind.config.ts */
+  .overlay-animate {
+    @apply animate-fade-in;
+  }
+
+  .modal-animate {
+    @apply animate-modal-in;
+  }
+
+  .drawer-animate {
+    @apply animate-slide-in;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
