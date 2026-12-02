@@ -11,13 +11,19 @@ const inter = Inter({
   display: "swap",
 });
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["800", "900"],
-  variable: "--font-montserrat",
-  display: "swap",
-});
+// const montserrat = Montserrat({
+//   subsets: ["latin"],
+//   weight: ["800", "900"],
+//   variable: "--font-montserrat",
+//   display: "swap",
+// });
 
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  variable: '--font-montserrat',
+  display: 'swap',
+})
 const permanentMarker = Permanent_Marker({
   subsets: ["latin"],
   weight: "400",
