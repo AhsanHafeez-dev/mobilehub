@@ -66,7 +66,7 @@ export function StatsCards({ stats }: { stats: DashboardStats }) {
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
             </div>
-            <p className="relative mt-4 break-words font-display text-2xl font-semibold tracking-tight text-white">
+            <p className="relative mt-4 break-words font-display text-2xl font-semibold tracking-tight text-black">
               {card.value}
             </p>
             <p className="relative mt-1 text-xs text-muted">{card.hint}</p>

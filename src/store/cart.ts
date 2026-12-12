@@ -8,11 +8,25 @@ import type { CartItem, Product } from "@/types";
 const MAX_QUANTITY = 99;
 const STORAGE_KEY = "mobile-hub-cart";
 
+export type AddCartItemInput = {
+  product: Product;
+  quantity?: number;
+  /** Final unit price to charge (already includes any discount). */
+  unitPrice?: number;
+  variant?: {
+    id: string;
+    color?: string | null;
+    size?: string | null;
+    imageUrl?: string | null;
+    price?: number | null;
+  } | null;
+};
+
 export interface CartState {
   items: CartItem[];
-  addItem: (product: Product, quantity?: number) => void;
-  removeItem: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  addItem: (input: AddCartItemInput) => void;
+  removeItem: (lineId: string) => void;
+  updateQuantity: (lineId: string, quantity: number) => void;
   clearCart: () => void;
 }
 
@@ -21,27 +35,43 @@ function safeQuantity(quantity: number): number {
   return Math.min(MAX_QUANTITY, Math.max(1, Math.trunc(quantity)));
 }
 
+export function cartLineId(productId: string, variantId?: string | null): string {
+  return variantId ? `${productId}::${variantId}` : productId;
+}
+
 export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
       items: [],
 
-      addItem: (product, quantity = 1) =>
+      addItem: ({ product, quantity = 1, variant = null, unitPrice }) =>
         set((state) => {
           const amount = safeQuantity(quantity);
-          const existing = state.items.find((item) => item.productId === product.id);
+          const variantId = variant?.id ?? null;
+          const lineId = cartLineId(product.id, variantId);
+          const existing = state.items.find(
+            (item) => cartLineId(item.productId, item.variantId) === lineId,
+          );
+
+          const resolvedPrice = unitPrice ?? variant?.price ?? product.price;
+          const resolvedImage = variant?.imageUrl || product.imageUrl;
+          const resolvedColor = variant?.color ?? null;
+          const resolvedSize = variant?.size ?? null;
 
           if (existing) {
             return {
               items: state.items.map((item) =>
-                item.productId === product.id
+                cartLineId(item.productId, item.variantId) === lineId
                   ? {
                       ...item,
                       name: product.name,
                       slug: product.slug,
-                      imageUrl: product.imageUrl,
-                      price: product.price,
+                      imageUrl: resolvedImage,
+                      price: resolvedPrice,
                       quantity: Math.min(MAX_QUANTITY, item.quantity + amount),
+                      variantId,
+                      color: resolvedColor,
+                      size: resolvedSize,
                     }
                   : item,
               ),
@@ -52,30 +82,37 @@ export const useCartStore = create<CartState>()(
             productId: product.id,
             name: product.name,
             slug: product.slug,
-            imageUrl: product.imageUrl,
-            price: product.price,
+            imageUrl: resolvedImage,
+            price: resolvedPrice,
             quantity: amount,
+            variantId,
+            color: resolvedColor,
+            size: resolvedSize,
           };
 
           return { items: [...state.items, item] };
         }),
 
-      removeItem: (productId) =>
+      removeItem: (lineId) =>
         set((state) => ({
-          items: state.items.filter((item) => item.productId !== productId),
+          items: state.items.filter(
+            (item) => cartLineId(item.productId, item.variantId) !== lineId,
+          ),
         })),
 
-      updateQuantity: (productId, quantity) =>
+      updateQuantity: (lineId, quantity) =>
         set((state) => {
           if (quantity <= 0) {
             return {
-              items: state.items.filter((item) => item.productId !== productId),
+              items: state.items.filter(
+                (item) => cartLineId(item.productId, item.variantId) !== lineId,
+              ),
             };
           }
 
           return {
             items: state.items.map((item) =>
-              item.productId === productId
+              cartLineId(item.productId, item.variantId) === lineId
                 ? { ...item, quantity: safeQuantity(quantity) }
                 : item,
             ),
@@ -97,8 +134,8 @@ export const useCartStore = create<CartState>()(
         const items = Array.isArray(persistedItems) ? persistedItems : [];
 
         const merged = new Map<string, CartItem>();
-        for (const item of items) merged.set(item.productId, item);
-        for (const item of currentState.items) merged.set(item.productId, item);
+        for (const item of items) merged.set(cartLineId(item.productId, item.variantId), item);
+        for (const item of currentState.items) merged.set(cartLineId(item.productId, item.variantId), item);
 
         return { ...currentState, items: [...merged.values()] };
       },

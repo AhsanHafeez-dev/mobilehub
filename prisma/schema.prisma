@@ -8,22 +8,44 @@ datasource db {
 }
 
 model Product {
-  id                String   @id @default(cuid())
-  name              String
-  slug              String   @unique
-  description       String
-  price             Float
-  category          String
-  imageUrl          String
+  id                 String           @id @default(cuid())
+  name               String
+  slug               String           @unique
+  description        String
+  price              Float
+  category           String
+  imageUrl           String
   cloudinaryPublicId String?
-  inStock           Boolean  @default(true)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  inStock            Boolean          @default(true)
+  discountPercent    Int?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  variants           ProductVariant[]
 
   @@index([category])
   @@index([inStock])
   @@index([createdAt])
 }
+
+model ProductVariant {
+  id                 String   @id @default(cuid())
+  productId          String
+  product            Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  color              String?
+  size               String?
+  imageUrl           String?
+  cloudinaryPublicId String?
+  inStock            Boolean  @default(true)
+  price              Float?
+  sortOrder          Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([productId])
+  @@index([color])
+  @@index([size])
+}
+
 
 model Order {
   id              String   @id @default(cuid())

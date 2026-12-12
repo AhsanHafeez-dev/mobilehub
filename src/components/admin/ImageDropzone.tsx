@@ -152,7 +152,7 @@ export function ImageDropzone({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          "relative w-full overflow-hidden rounded-xl border border-hairline bg-navy-900/60 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/40",
+          "relative w-full overflow-hidden rounded-xl border border-hairline bg-black/[0.03] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/40",
           dragging && "border-accent bg-accent/10 ring-2 ring-accent/30",
           disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:border-accent/50",
         )}
@@ -169,11 +169,11 @@ export function ImageDropzone({
                 unoptimized={isBlobPreview}
               />
             </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-3 pb-2.5 pt-10">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/70 via-black/35 to-transparent px-3 pb-2.5 pt-10">
               <p className="min-w-0 truncate text-[11px] text-white/90">
                 {value ? `${value.name} · ${formatBytes(value.size)}` : "Current image"}
               </p>
-              <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-white/80">
+              <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[10px] text-white/90">
                 Click to replace
               </span>
             </div>
@@ -183,7 +183,7 @@ export function ImageDropzone({
               onKeyDown={(event) => event.stopPropagation()}
               aria-label="Remove image"
               disabled={disabled}
-              className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-navy-900/80 text-white backdrop-blur transition hover:border-rose-400/50 hover:bg-rose-500/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 disabled:cursor-not-allowed"
+              className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-xl border border-black/15 bg-navy-900/80 text-white backdrop-blur transition hover:border-rose-400/50 hover:bg-rose-500/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 disabled:cursor-not-allowed"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -202,7 +202,7 @@ export function ImageDropzone({
                 <UploadCloud className="h-5 w-5" aria-hidden="true" />
               )}
             </span>
-            <p className="text-sm font-medium text-white">
+            <p className="text-sm font-medium text-black">
               {dragging ? "Drop the image to upload" : "Drag & drop an image"}
             </p>
             <p className="text-xs text-muted">or click to browse your device</p>

@@ -45,7 +45,7 @@ export default async function AdminOrdersPage() {
     <div className="space-y-6">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-black sm:text-3xl">
             Orders
           </h1>
           <p className="mt-1 text-sm text-muted">
@@ -60,7 +60,7 @@ export default async function AdminOrdersPage() {
       {loadError ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-3 text-xs text-amber-200"
+          className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-50 px-3.5 py-3 text-xs text-black"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="leading-relaxed">{loadError}</span>

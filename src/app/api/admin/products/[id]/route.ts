@@ -99,6 +99,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     const newName =
       typeof parsed.data.name === "string" ? parsed.data.name : null;
     const needsNewSlug = newName !== null && newName !== existing.name;
+    const { variants, ...productData } = parsed.data;
 
     for (let attempt = 0; attempt < MAX_SLUG_ATTEMPTS; attempt += 1) {
       const slug =
@@ -107,12 +108,62 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
           : undefined;
 
       try {
-        const product = await prisma.product.update({
-          where: { id },
-          data: {
-            ...parsed.data,
-            ...(slug ? { slug } : {}),
-          },
+        const product = await prisma.$transaction(async (tx) => {
+          await tx.product.update({
+            where: { id },
+            data: {
+              ...productData,
+              ...(slug ? { slug } : {}),
+            },
+          });
+
+          if (variants) {
+            const keptIds = variants
+              .map((v) => v.id)
+              .filter((v): v is string => typeof v === "string" && v.length > 0);
+
+            await tx.productVariant.deleteMany({
+              where: {
+                productId: id,
+                ...(keptIds.length > 0 ? { id: { notIn: keptIds } } : {}),
+              },
+            });
+
+            for (const [index, variant] of variants.entries()) {
+              const data = {
+                color: variant.color ?? null,
+                size: variant.size ?? null,
+                imageUrl: variant.imageUrl ?? null,
+                cloudinaryPublicId: variant.cloudinaryPublicId ?? null,
+                inStock: variant.inStock ?? true,
+                price: variant.price ?? null,
+                sortOrder: variant.sortOrder ?? index,
+              };
+
+              if (variant.id) {
+                const updated = await tx.productVariant.updateMany({
+                  where: { id: variant.id, productId: id },
+                  data,
+                });
+                if (updated.count === 0) {
+                  await tx.productVariant.create({
+                    data: { ...data, productId: id },
+                  });
+                }
+              } else {
+                await tx.productVariant.create({
+                  data: { ...data, productId: id },
+                });
+              }
+            }
+          }
+
+          return tx.product.findUnique({
+            where: { id },
+            include: {
+              variants: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
+            },
+          });
         });
 
         return NextResponse.json({ product });
@@ -165,7 +216,11 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
   try {
     const existing = await prisma.product.findUnique({
       where: { id },
-      select: { id: true, cloudinaryPublicId: true },
+      select: {
+        id: true,
+        cloudinaryPublicId: true,
+        variants: { select: { cloudinaryPublicId: true } },
+      },
     });
 
     if (!existing) {
@@ -178,13 +233,16 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
     await prisma.product.delete({ where: { id } });
 
     // Best effort: a missing/failed Cloudinary delete must not fail the request.
-    try {
-      await deleteCloudinaryImage(existing.cloudinaryPublicId);
-    } catch (error) {
-      console.error(
-        `Cloudinary cleanup failed for product ${id}`,
-        error,
-      );
+    const publicIds = [existing.cloudinaryPublicId, ...existing.variants.map((v) => v.cloudinaryPublicId)];
+    for (const publicId of publicIds) {
+      try {
+        await deleteCloudinaryImage(publicId);
+      } catch (error) {
+        console.error(
+          `Cloudinary cleanup failed for product ${id}`,
+          error,
+        );
+      }
     }
 
     return NextResponse.json({ ok: true });

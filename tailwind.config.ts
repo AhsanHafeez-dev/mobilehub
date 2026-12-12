@@ -10,20 +10,20 @@ const config: Config = {
     extend: {
       colors: {
         navy: {
-          DEFAULT: "#0A192F",
-          950: "#061225",
-          900: "#0A192F",
-          800: "#0B1B36",
-          700: "#112240",
-          600: "#17325C",
+          DEFAULT: "#FFFFFF",
+          950: "#FFFFFF",
+          900: "#FAFAFA",
+          800: "#F5F5F5",
+          700: "#EEEEEE",
+          600: "#E5E5E5",
         },
         accent: {
-          DEFAULT: "#FF6B00",
-          600: "#F26522",
-          700: "#D95412",
+          DEFAULT: "#111111",
+          600: "#000000",
+          700: "#000000",
         },
-        muted: "#B0B0B0",
-        hairline: "rgba(255, 255, 255, 0.15)",
+        muted: "#555555",
+        hairline: "rgba(0, 0, 0, 0.12)",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
@@ -31,8 +31,8 @@ const config: Config = {
         marker: ["var(--font-marker)", "cursive"],
       },
       boxShadow: {
-        glow: "0 0 0 1px rgba(255,107,0,0.35), 0 18px 45px -20px rgba(255,107,0,0.35)",
-        card: "0 20px 45px -30px rgba(0,0,0,0.9)",
+        glow: "0 0 0 1px rgba(0,0,0,0.18), 0 18px 45px -20px rgba(0,0,0,0.18)",
+        card: "0 20px 45px -30px rgba(0,0,0,0.18)",
       },
       keyframes: {
         "slide-in": {

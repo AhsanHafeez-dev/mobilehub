@@ -8,11 +8,11 @@
  * Fallbacks here keep the app readable before the webfont CSS is applied.
  */
 :root {
-  color-scheme: dark;
-  --color-navy: #0a192f;
-  --color-navy-deep: #061225;
-  --color-accent: #ff6b00;
-  --color-muted: #b0b0b0;
+  color-scheme: light;
+  --color-navy: #ffffff;
+  --color-navy-deep: #f5f5f5;
+  --color-accent: #111111;
+  --color-muted: #555555;
 }
 
 @layer base {
@@ -21,24 +21,24 @@
   }
 
   body {
-    @apply bg-navy font-sans text-white antialiased;
+    @apply bg-navy font-sans text-black antialiased;
     min-height: 100vh;
   }
 
   ::selection {
-    background-color: #ff6b00;
-    color: #061225;
+    background-color: #111111;
+    color: #ffffff;
   }
 
   :focus-visible {
-    outline: 2px solid #ff6b00;
+    outline: 2px solid #111111;
     outline-offset: 2px;
   }
 
   /* Firefox */
   * {
     scrollbar-width: thin;
-    scrollbar-color: #17325c #0a192f;
+    scrollbar-color: #bdbdbd #f5f5f5;
   }
 
   /* Chromium / Safari */
@@ -48,31 +48,31 @@
   }
 
   *::-webkit-scrollbar-track {
-    background: #0a192f;
+    background: #f5f5f5;
   }
 
   *::-webkit-scrollbar-thumb {
-    background: #17325c;
-    border: 2px solid #0a192f;
+    background: #bdbdbd;
+    border: 2px solid #f5f5f5;
     border-radius: 9999px;
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background: #ff6b00;
+    background: #111111;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-navy-950 transition-all duration-200 hover:bg-accent-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-accent;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-accent-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-accent;
   }
 
   .btn-secondary {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-hairline bg-navy-700 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:border-accent/60 hover:bg-navy-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-hairline bg-white px-5 py-2.5 text-sm font-semibold text-black transition-all duration-200 hover:border-black/30 hover:bg-navy-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-ghost {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors duration-200 hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors duration-200 hover:bg-black/5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .card {
@@ -80,7 +80,7 @@
   }
 
   .input {
-    @apply min-h-[44px] w-full rounded-lg border border-hairline bg-navy-950/60 px-3.5 py-2.5 text-sm text-white transition-colors placeholder:text-muted/60 hover:border-white/25 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply min-h-[44px] w-full rounded-lg border border-hairline bg-white px-3.5 py-2.5 text-sm text-black transition-colors placeholder:text-muted/70 hover:border-black/25 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .label {
@@ -92,7 +92,7 @@
   }
 
   .section-title {
-    @apply font-display text-2xl font-extrabold uppercase leading-tight tracking-tight text-white sm:text-3xl;
+    @apply font-display text-2xl font-extrabold uppercase leading-tight tracking-tight text-black sm:text-3xl;
   }
 }
 

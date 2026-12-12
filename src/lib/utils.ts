@@ -45,3 +45,16 @@ export function truncate(value: string, maxLength: number): string {
   if (value.length <= maxLength) return value;
   return `${value.slice(0, maxLength - 1)}…`;
 }
+
+
+export function discountedPrice(price: number, discountPercent?: number | null): number {
+  const pct = typeof discountPercent === "number" ? discountPercent : 0;
+  if (!Number.isFinite(price) || price <= 0) return 0;
+  if (!Number.isFinite(pct) || pct <= 0) return Math.round(price * 100) / 100;
+  const clamped = Math.min(95, Math.max(0, Math.trunc(pct)));
+  return Math.round(price * (1 - clamped / 100) * 100) / 100;
+}
+
+export function hasDiscount(discountPercent?: number | null): discountPercent is number {
+  return typeof discountPercent === "number" && discountPercent > 0;
+}

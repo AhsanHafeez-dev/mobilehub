@@ -21,6 +21,9 @@ export function parseOrderItems(value: unknown): OrderItem[] {
         price: Number(record.price ?? 0),
         quantity: Number(record.quantity ?? 1),
         imageUrl: record.imageUrl ? String(record.imageUrl) : undefined,
+        variantId: typeof record.variantId === "string" ? record.variantId : null,
+        color: typeof record.color === "string" ? record.color : null,
+        size: typeof record.size === "string" ? record.size : null,
       },
     ];
   });

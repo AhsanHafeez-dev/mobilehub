@@ -15,7 +15,10 @@ export default async function AdminProductsPage() {
   let loadError: string | null = null;
 
   try {
-    const rows = await prisma.product.findMany({ orderBy: { createdAt: "desc" } });
+    const rows = await prisma.product.findMany({
+      orderBy: { createdAt: "desc" },
+      include: { variants: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] } },
+    });
     products = rows.map((product) => ({
       id: product.id,
       name: product.name,
@@ -26,8 +29,22 @@ export default async function AdminProductsPage() {
       imageUrl: product.imageUrl,
       cloudinaryPublicId: product.cloudinaryPublicId,
       inStock: product.inStock,
+      discountPercent: product.discountPercent ?? null,
       createdAt: product.createdAt.toISOString(),
       updatedAt: product.updatedAt.toISOString(),
+      variants: product.variants.map((v) => ({
+        id: v.id,
+        productId: v.productId,
+        color: v.color,
+        size: v.size,
+        imageUrl: v.imageUrl,
+        cloudinaryPublicId: v.cloudinaryPublicId,
+        inStock: v.inStock,
+        price: v.price,
+        sortOrder: v.sortOrder,
+        createdAt: v.createdAt.toISOString(),
+        updatedAt: v.updatedAt.toISOString(),
+      })),
     }));
   } catch (error) {
     console.error("Failed to load products", error);
@@ -37,7 +54,7 @@ export default async function AdminProductsPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-black sm:text-3xl">
           Products
         </h1>
         <p className="mt-1 text-sm text-muted">
@@ -48,7 +65,7 @@ export default async function AdminProductsPage() {
       {loadError ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-3 text-xs text-amber-200"
+          className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-50 px-3.5 py-3 text-xs text-black"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="leading-relaxed">{loadError}</span>

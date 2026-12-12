@@ -9,7 +9,6 @@ import {
   Download,
   ImageIcon,
   Loader2,
-  RefreshCw,
   Search,
   ShoppingCart,
   X,
@@ -85,7 +84,6 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "ALL">("ALL");
   const [pendingIds, setPendingIds] = useState<string[]>([]);
-  const [isSyncing, setIsSyncing] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
 
   useEffect(() => {
@@ -177,50 +175,6 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
     }
   }
 
-  async function syncOrders() {
-    if (isSyncing) return;
-
-    setIsSyncing(true);
-    setNotice(null);
-
-    try {
-      const response = await fetch("/api/admin/orders/sync", { method: "POST" });
-      const data = await readJson(response);
-
-      if (!response.ok) {
-        throw new Error(errorMessage(data, "Google Sheets sync failed."));
-      }
-
-      const attempted = asCount(data.attempted);
-      const synced = asCount(data.synced);
-      const failed = asCount(data.failed);
-
-      if (failed > 0) {
-        setNotice({
-          type: "error",
-          message: `Synced ${synced} of ${attempted} orders. ${failed} failed — check the sheet configuration.`,
-        });
-      } else if (attempted === 0) {
-        setNotice({ type: "success", message: "All orders are already synced." });
-      } else {
-        setNotice({
-          type: "success",
-          message: `Synced ${synced} of ${attempted} orders to Google Sheets.`,
-        });
-        setOrders((items) => items.map((order) => ({ ...order, syncedToSheet: true })));
-      }
-
-      router.refresh();
-    } catch (cause) {
-      setNotice({
-        type: "error",
-        message: cause instanceof Error ? cause.message : "Google Sheets sync failed.",
-      });
-    } finally {
-      setIsSyncing(false);
-    }
-  }
-
   function statusSelect(order: OrderRecord) {
     const pending = pendingIds.includes(order.id);
 
@@ -232,7 +186,7 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
           disabled={pending}
           aria-label={`Update status for order ${order.orderNumber}`}
           className={cn(
-            "h-11 min-w-[9.5rem] appearance-none rounded-xl border bg-navy-900 pl-3 pr-9 text-xs font-medium text-white outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-wait disabled:opacity-60 [&>option]:bg-navy-800",
+            "h-11 min-w-[9.5rem] appearance-none rounded-xl border bg-navy-900 pl-3 pr-9 text-xs font-medium text-black outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-wait disabled:opacity-60 [&>option]:bg-navy-800",
             STATUS_BORDER[order.status],
           )}
         >
@@ -273,7 +227,7 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search order #, customer or phone"
               aria-label="Search orders"
-              className="h-11 w-full rounded-xl border border-hairline bg-navy-900 pl-10 pr-3 text-sm text-white placeholder:text-muted/50 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20"
+              className="h-11 w-full rounded-xl border border-hairline bg-navy-900 pl-10 pr-3 text-sm text-black placeholder:text-muted/70 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20"
             />
           </div>
           <select
@@ -282,7 +236,7 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
               setStatusFilter(event.target.value as OrderStatus | "ALL")
             }
             aria-label="Filter orders by status"
-            className="h-11 w-full rounded-xl border border-hairline bg-navy-900 px-3 text-sm text-white outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 sm:w-48 [&>option]:bg-navy-800"
+            className="h-11 w-full rounded-xl border border-hairline bg-navy-900 px-3 text-sm text-black outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 sm:w-48 [&>option]:bg-navy-800"
           >
             <option value="ALL">All statuses</option>
             {ORDER_STATUSES.map((status) => (
@@ -294,24 +248,11 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void syncOrders()}
-            disabled={isSyncing}
-            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
-          >
-            {isSyncing ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            )}
-            {isSyncing ? "Syncing…" : "Sync Sheet"}
-          </button>
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             href="/api/admin/orders/export"
             download
-            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-hairline bg-navy-900 px-4 text-sm font-medium text-muted transition hover:border-accent/40 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:flex-none"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-hairline bg-navy-900 px-4 text-sm font-medium text-muted transition hover:border-accent/40 hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:w-auto"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Export CSV
@@ -326,7 +267,7 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
           <button
             type="button"
             onClick={clearFilters}
-            className="ml-3 inline-flex items-center gap-1 rounded-md py-1 text-accent transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+            className="ml-3 inline-flex items-center gap-1 rounded-md py-1 text-accent transition hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
           >
             <X className="h-3 w-3" aria-hidden="true" />
             Clear filters
@@ -340,7 +281,7 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
             <ShoppingCart className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-sm font-medium text-white">
+            <p className="text-sm font-medium text-black">
               {orders.length === 0 ? "No orders yet" : "No orders match your filters"}
             </p>
             <p className="mt-1 text-xs text-muted">
@@ -353,7 +294,7 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex h-11 items-center gap-2 rounded-xl border border-hairline px-4 text-sm font-medium text-muted transition hover:border-accent/40 hover:text-white"
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-hairline px-4 text-sm font-medium text-muted transition hover:border-accent/40 hover:text-black"
             >
               Clear filters
             </button>
@@ -363,7 +304,7 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
         <>
           <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[980px] text-left text-sm">
-              <thead className="border-b border-hairline bg-navy-900/40 text-[11px] uppercase tracking-[0.12em] text-muted">
+              <thead className="border-b border-hairline bg-black/[0.03] text-[11px] uppercase tracking-[0.12em] text-muted">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-medium sm:px-6">
                     Date
@@ -393,12 +334,12 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
               </thead>
               <tbody className="divide-y divide-hairline">
                 {filteredOrders.map((order) => (
-                  <tr key={order.id} className="align-top transition-colors hover:bg-white/[0.02]">
+                  <tr key={order.id} className="align-top transition-colors hover:bg-black/[0.02]">
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-muted sm:px-6">
                       {formatDate(order.createdAt)}
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-mono text-xs font-medium text-white">
+                      <p className="font-mono text-xs font-medium text-black">
                         {order.orderNumber}
                       </p>
                       {order.syncedToSheet ? (
@@ -409,7 +350,7 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
                       ) : null}
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-white">{order.customerName}</p>
+                      <p className="font-medium text-black">{order.customerName}</p>
                       <p className="mt-0.5 text-xs text-muted">{order.phone}</p>
                       <p className="text-xs text-muted">{order.city}</p>
                     </td>
@@ -419,11 +360,11 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
                     >
                       {itemsSummary(order.items)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-sm font-semibold text-white">
+                    <td className="whitespace-nowrap px-4 py-3 text-sm font-semibold text-black">
                       {formatPKR(order.totalAmount)}
                     </td>
                     <td className="px-4 py-3 text-xs">
-                      <p className="text-white">
+                      <p className="text-black">
                         {paymentLabel(order.paymentMethod)}
                       </p>
                       {order.transactionId ? (
@@ -465,7 +406,7 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
                     <p className="font-mono text-xs font-medium text-accent">
                       {order.orderNumber}
                     </p>
-                    <p className="mt-1 truncate text-sm font-medium text-white">
+                    <p className="mt-1 truncate text-sm font-medium text-black">
                       {order.customerName}
                     </p>
                     <p className="mt-0.5 text-xs text-muted">
@@ -473,7 +414,7 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-semibold text-white">
+                    <p className="text-sm font-semibold text-black">
                       {formatPKR(order.totalAmount)}
                     </p>
                     <p className="mt-0.5 text-[11px] text-muted">
@@ -496,7 +437,7 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
                       href={order.paymentProofUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-medium text-accent transition hover:text-white"
+                      className="inline-flex items-center gap-1 font-medium text-accent transition hover:text-black"
                     >
                       <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
                       View proof
@@ -543,7 +484,7 @@ export function OrderManager({ initialOrders }: { initialOrders: OrderRecord[] }
             type="button"
             onClick={() => setNotice(null)}
             aria-label="Dismiss message"
-            className="-mr-1 flex h-5 w-5 shrink-0 items-center justify-center rounded opacity-70 transition hover:bg-white/10 hover:opacity-100"
+            className="-mr-1 flex h-5 w-5 shrink-0 items-center justify-center rounded opacity-70 transition hover:bg-black/5 hover:opacity-100"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>

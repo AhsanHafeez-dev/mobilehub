@@ -20,7 +20,7 @@ export default function CheckoutPage() {
           Continue shopping
         </Link>
 
-        <h1 className="font-display text-3xl font-black uppercase leading-tight tracking-tight text-white sm:text-4xl">
+        <h1 className="font-display text-3xl font-black uppercase leading-tight tracking-tight text-black sm:text-4xl">
           Secure Checkout
         </h1>
 

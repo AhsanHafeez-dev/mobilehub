@@ -62,7 +62,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0A192F",
+  themeColor: "#FFFFFF",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       className={`${inter.variable} ${montserrat.variable} ${permanentMarker.variable}`}
     >
-      <body className="min-h-screen bg-navy font-sans text-white antialiased">
+      <body className="min-h-screen bg-navy font-sans text-black antialiased">
         {children}
       </body>
     </html>

@@ -1,4 +1,4 @@
-export const CATEGORIES = [
+﻿export const CATEGORIES = [
   "SMARTPHONES",
   "CHARGERS_CABLES",
   "EARBUDS_AUDIO",
@@ -37,6 +37,20 @@ export const ORDER_STATUSES = [
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+export interface ProductVariant {
+  id: string;
+  productId?: string;
+  color: string | null;
+  size: string | null;
+  imageUrl: string | null;
+  cloudinaryPublicId: string | null;
+  inStock: boolean;
+  price: number | null;
+  sortOrder?: number;
+  createdAt?: string | Date;
+  updatedAt?: string | Date;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -47,8 +61,10 @@ export interface Product {
   imageUrl: string;
   cloudinaryPublicId: string | null;
   inStock: boolean;
+  discountPercent?: number | null;
   createdAt?: string | Date;
   updatedAt?: string | Date;
+  variants?: ProductVariant[];
 }
 
 export interface CartItem {
@@ -58,6 +74,9 @@ export interface CartItem {
   imageUrl: string;
   price: number;
   quantity: number;
+  variantId?: string | null;
+  color?: string | null;
+  size?: string | null;
 }
 
 export interface OrderItem {
@@ -66,6 +85,9 @@ export interface OrderItem {
   price: number;
   quantity: number;
   imageUrl?: string;
+  variantId?: string | null;
+  color?: string | null;
+  size?: string | null;
 }
 
 export interface OrderRecord {

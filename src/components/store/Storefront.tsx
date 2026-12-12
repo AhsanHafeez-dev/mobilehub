@@ -41,8 +41,18 @@ export default function Storefront({ products }: StorefrontProps) {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const handleBuyNow = useCallback(
-    (product: Product) => {
-      addItem(product);
+    (product: Product, variant?: any) => {
+      const base = variant?.price ?? product.price;
+      const pct = typeof product.discountPercent === "number" ? product.discountPercent : 0;
+      const unitPrice = pct > 0 ? Math.round(base * (1 - pct / 100) * 100) / 100 : base;
+      addItem({
+        product,
+        quantity: 1,
+        unitPrice,
+        variant: variant
+          ? { id: variant.id, color: variant.color, size: variant.size, imageUrl: variant.imageUrl, price: variant.price }
+          : null,
+      });
       router.push("/checkout");
     },
     [addItem, router],
@@ -133,8 +143,8 @@ export default function Storefront({ products }: StorefrontProps) {
           className={cn(
             "inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
             category === "ALL"
-              ? "border-accent bg-accent text-navy-950"
-              : "border-hairline bg-navy-800 text-muted hover:border-accent/50 hover:text-white",
+              ? "border-accent bg-accent text-white"
+              : "border-hairline bg-navy-800 text-muted hover:border-accent/50 hover:text-black",
           )}
         >
           All Products
@@ -149,8 +159,8 @@ export default function Storefront({ products }: StorefrontProps) {
             className={cn(
               "inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
               category === item
-                ? "border-accent bg-accent text-navy-950"
-                : "border-hairline bg-navy-800 text-muted hover:border-accent/50 hover:text-white",
+                ? "border-accent bg-accent text-white"
+                : "border-hairline bg-navy-800 text-muted hover:border-accent/50 hover:text-black",
             )}
           >
             {CATEGORY_LABELS[item]}
@@ -210,9 +220,9 @@ export default function Storefront({ products }: StorefrontProps) {
         <ProductDetailModal
           product={selectedProduct}
           onClose={() => setSelectedProduct(null)}
-          onBuyNow={(product) => {
+          onBuyNow={(product, variant) => {
             setSelectedProduct(null);
-            handleBuyNow(product);
+            handleBuyNow(product, variant);
           }}
         />
       ) : null}

@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+﻿import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
@@ -85,6 +85,21 @@ export async function POST(request: NextRequest) {
             imageUrl: data.imageUrl,
             cloudinaryPublicId: data.cloudinaryPublicId ?? null,
             inStock: data.inStock,
+            discountPercent: data.discountPercent ?? null,
+            variants: {
+              create: data.variants.map((variant, index) => ({
+                color: variant.color ?? null,
+                size: variant.size ?? null,
+                imageUrl: variant.imageUrl ?? null,
+                cloudinaryPublicId: variant.cloudinaryPublicId ?? null,
+                inStock: variant.inStock ?? true,
+                price: variant.price ?? null,
+                sortOrder: variant.sortOrder ?? index,
+              })),
+            },
+          },
+          include: {
+            variants: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
           },
         });
 

@@ -61,18 +61,21 @@ export async function POST(request: NextRequest) {
   } = parsed.data;
 
   try {
-    // Merge duplicate cart lines so the same product cannot be ordered twice
-    // under different line items.
-    const quantityByProduct = new Map<string, number>();
+    // Merge duplicate cart lines so the same product+variant cannot be ordered twice.
+    const quantityByLine = new Map<string, { productId: string; variantId: string | null; quantity: number }>();
 
     for (const item of items) {
-      quantityByProduct.set(
-        item.productId,
-        (quantityByProduct.get(item.productId) ?? 0) + item.quantity,
-      );
+      const variantId = typeof item.variantId === "string" && item.variantId.trim() ? item.variantId.trim() : null;
+      const key = `${item.productId}::${variantId ?? ""}`;
+      const existing = quantityByLine.get(key);
+      if (existing) {
+        existing.quantity += item.quantity;
+      } else {
+        quantityByLine.set(key, { productId: item.productId, variantId, quantity: item.quantity });
+      }
     }
 
-    const productIds = Array.from(quantityByProduct.keys());
+    const productIds = Array.from(new Set(Array.from(quantityByLine.values()).map((l) => l.productId)));
 
     if (productIds.length === 0) {
       return NextResponse.json(
@@ -83,6 +86,9 @@ export async function POST(request: NextRequest) {
 
     const products = await prisma.product.findMany({
       where: { id: { in: productIds } },
+      include: {
+        variants: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
+      },
     });
 
     const productsById = new Map(
@@ -101,38 +107,80 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const outOfStock = products.filter((product) => !product.inStock);
+    // Validate variants and stock per line.
+    for (const line of quantityByLine.values()) {
+      const product = productsById.get(line.productId);
+      if (!product) continue;
 
-    if (outOfStock.length > 0) {
-      const names = outOfStock.map((product) => product.name).join(", ");
-      return NextResponse.json(
-        {
-          error:
-            outOfStock.length === 1
-              ? `${names} is out of stock. Please remove it from your cart.`
-              : `${names} are out of stock. Please remove them from your cart.`,
-        },
-        { status: 400 },
-      );
+      const variants = (product as any).variants as Array<any> | undefined;
+      const hasVariants = Array.isArray(variants) && variants.length > 0;
+
+      if (hasVariants) {
+        if (!line.variantId) {
+          return NextResponse.json(
+            { error: `Please select an option for ${product.name}.` },
+            { status: 400 },
+          );
+        }
+        const variant = variants.find((v) => v.id === line.variantId);
+        if (!variant) {
+          return NextResponse.json(
+            { error: `A selected option for ${product.name} is no longer available. Please refresh your cart.` },
+            { status: 400 },
+          );
+        }
+        if (!variant.inStock) {
+          const label = [variant.color, variant.size].filter(Boolean).join(" / ");
+          return NextResponse.json(
+            { error: `${product.name}${label ? ` (${label})` : ""} is out of stock. Please remove it from your cart.` },
+            { status: 400 },
+          );
+        }
+      } else {
+        if (line.variantId) {
+          return NextResponse.json(
+            { error: `A selected option for ${product.name} is invalid. Please refresh your cart.` },
+            { status: 400 },
+          );
+        }
+        if (!product.inStock) {
+          return NextResponse.json(
+            { error: `${product.name} is out of stock. Please remove it from your cart.` },
+            { status: 400 },
+          );
+        }
+      }
     }
 
     // Prices and names always come from the database, never from the client.
     const orderItems: OrderItem[] = [];
     let totalAmount = 0;
 
-    for (const [productId, quantity] of quantityByProduct) {
-      const product = productsById.get(productId);
+    for (const line of quantityByLine.values()) {
+      const product = productsById.get(line.productId) as any;
       if (!product) continue;
+
+      const variants = (product.variants as Array<any> | undefined) ?? [];
+      const variant = line.variantId ? variants.find((v) => v.id === line.variantId) : null;
+      const baseUnitPrice = variant?.price ?? product.price;
+      const discountPct = typeof product.discountPercent === "number" ? product.discountPercent : 0;
+      const unitPrice = discountPct > 0 ? Math.round(baseUnitPrice * (1 - discountPct / 100) * 100) / 100 : baseUnitPrice;
+      const imageUrl = variant?.imageUrl || product.imageUrl;
+      const nameSuffix = [variant?.color, variant?.size].filter(Boolean).join(" / ");
+      const name = nameSuffix ? `${product.name} (${nameSuffix})` : product.name;
 
       orderItems.push({
         productId: product.id,
-        name: product.name,
-        price: product.price,
-        quantity,
-        imageUrl: product.imageUrl,
+        name,
+        price: unitPrice,
+        quantity: line.quantity,
+        imageUrl,
+        variantId: variant?.id ?? null,
+        color: variant?.color ?? null,
+        size: variant?.size ?? null,
       });
 
-      totalAmount += product.price * quantity;
+      totalAmount += unitPrice * line.quantity;
     }
 
     totalAmount = Math.round(totalAmount * 100) / 100;

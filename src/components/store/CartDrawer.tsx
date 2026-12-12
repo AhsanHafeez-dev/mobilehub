@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useUIStore } from "@/store/ui";
-import { useHydratedCart } from "@/store/cart";
+import { cartLineId, useHydratedCart } from "@/store/cart";
 import { formatPKR } from "@/lib/utils";
 import ProductImage from "./ProductImage";
 import EmptyState from "./EmptyState";
@@ -47,9 +47,9 @@ export default function CartDrawer() {
   }
 
   return (
-    <div className="fixed inset-0 z-50">
+    <div className="fixed inset-0 z-[70]">
       <div
-        className="overlay-animate absolute inset-0 bg-navy-950/80 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
         onClick={closeCart}
         aria-hidden="true"
       />
@@ -58,13 +58,13 @@ export default function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-drawer-title"
-        className="drawer-animate absolute inset-y-0 right-0 flex h-full w-full max-w-md flex-col border-l border-hairline bg-navy-800 shadow-2xl"
+        className="absolute inset-y-0 right-0 flex h-full w-full max-w-md flex-col border-l border-hairline bg-white shadow-2xl"
       >
         <header className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-4 sm:px-5">
           <div>
             <h2
               id="cart-drawer-title"
-              className="font-display text-lg font-extrabold uppercase tracking-tight text-white"
+              className="font-display text-lg font-extrabold uppercase tracking-tight text-black"
             >
               Your Cart
             </h2>
@@ -77,7 +77,7 @@ export default function CartDrawer() {
             ref={closeButtonRef}
             type="button"
             onClick={closeCart}
-            className="grid h-11 w-11 place-items-center rounded-lg border border-hairline bg-navy-950/60 text-white transition-colors hover:border-accent/60 hover:text-accent"
+            className="grid h-11 w-11 place-items-center rounded-lg border border-hairline bg-white text-black transition-colors hover:border-accent/60 hover:text-accent"
             aria-label="Close cart"
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -111,10 +111,13 @@ export default function CartDrawer() {
             />
           ) : (
             <ul className="space-y-3">
-              {items.map((item) => (
+              {items.map((item) => {
+                const lineId = cartLineId(item.productId, item.variantId);
+                const variantLabel = [item.color, item.size].filter(Boolean).join(" / ");
+                return (
                 <li
-                  key={item.productId}
-                  className="flex gap-3 rounded-xl border border-hairline bg-navy-950/40 p-3"
+                  key={lineId}
+                  className="flex gap-3 rounded-xl border border-hairline bg-white p-3"
                 >
                   <Link
                     href={`/product/${item.slug}`}
@@ -136,13 +139,13 @@ export default function CartDrawer() {
                       <Link
                         href={`/product/${item.slug}`}
                         onClick={closeCart}
-                        className="line-clamp-2 pr-1 text-sm font-semibold leading-snug text-white transition-colors hover:text-accent"
+                        className="line-clamp-2 pr-1 text-sm font-semibold leading-snug text-black transition-colors hover:text-accent"
                       >
                         {item.name}
                       </Link>
                       <button
                         type="button"
-                        onClick={() => removeItem(item.productId)}
+                        onClick={() => removeItem(lineId)}
                         className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-red-400/10 hover:text-red-300"
                         aria-label={`Remove ${item.name} from cart`}
                       >
@@ -153,52 +156,55 @@ export default function CartDrawer() {
                     <p className="text-xs font-semibold text-accent">
                       {formatPKR(item.price)}
                     </p>
+                    {variantLabel ? (
+                      <p className="text-[11px] text-muted">{variantLabel}</p>
+                    ) : null}
 
                     <div className="mt-auto flex items-center justify-between gap-2">
                       <div className="inline-flex items-center rounded-lg border border-hairline bg-navy-900">
                         <button
                           type="button"
                           onClick={() =>
-                            updateQuantity(item.productId, item.quantity - 1)
+                            updateQuantity(lineId, item.quantity - 1)
                           }
                           disabled={item.quantity <= 1}
-                          className="grid h-11 w-11 place-items-center rounded-l-lg text-white transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="grid h-11 w-11 place-items-center rounded-l-lg text-black transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40"
                           aria-label={`Decrease quantity of ${item.name}`}
                         >
                           <Minus className="h-4 w-4" aria-hidden="true" />
                         </button>
-                        <span className="grid h-11 min-w-[2.5rem] place-items-center border-x border-hairline text-sm font-semibold text-white">
+                        <span className="grid h-11 min-w-[2.5rem] place-items-center border-x border-hairline text-sm font-semibold text-black">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() =>
-                            updateQuantity(item.productId, item.quantity + 1)
+                            updateQuantity(lineId, item.quantity + 1)
                           }
                           disabled={item.quantity >= MAX_QUANTITY}
-                          className="grid h-11 w-11 place-items-center rounded-r-lg text-white transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="grid h-11 w-11 place-items-center rounded-r-lg text-black transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40"
                           aria-label={`Increase quantity of ${item.name}`}
                         >
                           <Plus className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
 
-                      <span className="text-sm font-semibold text-white">
+                      <span className="text-sm font-semibold text-black">
                         {formatPKR(item.price * item.quantity)}
                       </span>
                     </div>
                   </div>
                 </li>
-              ))}
+              );})}
             </ul>
           )}
         </div>
 
         {hydrated && items.length > 0 ? (
-          <footer className="border-t border-hairline bg-navy-900/60 px-4 py-4 sm:px-5">
+          <footer className="border-t border-hairline bg-black/[0.03] px-4 py-4 sm:px-5">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted">Subtotal</span>
-              <span className="font-display text-xl font-extrabold text-white">
+              <span className="font-display text-xl font-extrabold text-black">
                 {formatPKR(subtotal)}
               </span>
             </div>

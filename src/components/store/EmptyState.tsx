@@ -32,7 +32,7 @@ export default function EmptyState({
       </span>
 
       <div className="space-y-1.5">
-        <h3 className="font-display text-lg font-extrabold uppercase tracking-tight text-white">
+        <h3 className="font-display text-lg font-extrabold uppercase tracking-tight text-black">
           {title}
         </h3>
         {description ? (

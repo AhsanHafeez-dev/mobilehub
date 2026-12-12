@@ -84,7 +84,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
             Order placed successfully
           </p>
 
-          <h1 className="mt-2 font-display text-3xl font-black uppercase leading-tight tracking-tight text-white">
+          <h1 className="mt-2 font-display text-3xl font-black uppercase leading-tight tracking-tight text-black">
             Thank you, {firstName}!
           </h1>
 
@@ -94,7 +94,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="badge border-white/20 bg-navy-950/60 text-white">
+            <span className="badge border-black/15 bg-white/80 text-black">
               Order {order.orderNumber}
             </span>
             <span className={cn("badge", STATUS_STYLES[status])}>
@@ -105,7 +105,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
         </div>
 
         <div className="p-5 sm:p-6">
-          <h2 className="font-display text-lg font-extrabold uppercase tracking-tight text-white">
+          <h2 className="font-display text-lg font-extrabold uppercase tracking-tight text-black">
             Order Summary
           </h2>
 
@@ -132,13 +132,13 @@ export default async function OrderPage({ params }: OrderPageProps) {
                 )}
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-white">{item.name}</p>
+                  <p className="truncate text-sm font-medium text-black">{item.name}</p>
                   <p className="text-xs text-muted">
                     {formatPKR(item.price)} × {item.quantity}
                   </p>
                 </div>
 
-                <p className="shrink-0 text-sm font-semibold text-white">
+                <p className="shrink-0 text-sm font-semibold text-black">
                   {formatPKR(item.price * item.quantity)}
                 </p>
               </li>
@@ -159,7 +159,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
         <section className="card p-5" aria-labelledby="customer-details-title">
           <h2
             id="customer-details-title"
-            className="inline-flex items-center gap-2 font-display text-base font-extrabold uppercase tracking-tight text-white"
+            className="inline-flex items-center gap-2 font-display text-base font-extrabold uppercase tracking-tight text-black"
           >
             <User className="h-4 w-4 text-accent" aria-hidden="true" />
             Customer Details
@@ -168,14 +168,14 @@ export default async function OrderPage({ params }: OrderPageProps) {
           <dl className="mt-3 space-y-2.5 text-sm">
             <div>
               <dt className="text-xs uppercase tracking-wide text-muted">Name</dt>
-              <dd className="mt-0.5 text-white">{order.customerName}</dd>
+              <dd className="mt-0.5 text-black">{order.customerName}</dd>
             </div>
             <div>
               <dt className="text-xs uppercase tracking-wide text-muted">Phone</dt>
               <dd className="mt-0.5">
                 <a
                   href={`tel:${normalizePhone(order.phone)}`}
-                  className="inline-flex items-center gap-1.5 text-white transition-colors hover:text-accent"
+                  className="inline-flex items-center gap-1.5 text-black transition-colors hover:text-accent"
                 >
                   <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                   {order.phone}
@@ -184,7 +184,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
             </div>
             <div>
               <dt className="text-xs uppercase tracking-wide text-muted">Delivery address</dt>
-              <dd className="mt-0.5 flex items-start gap-1.5 text-white">
+              <dd className="mt-0.5 flex items-start gap-1.5 text-black">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
                 <span>
                   {order.address}, {order.city}
@@ -194,7 +194,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
             {order.notes ? (
               <div>
                 <dt className="text-xs uppercase tracking-wide text-muted">Notes</dt>
-                <dd className="mt-0.5 text-white">{order.notes}</dd>
+                <dd className="mt-0.5 text-black">{order.notes}</dd>
               </div>
             ) : null}
           </dl>
@@ -203,7 +203,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
         <section className="card p-5" aria-labelledby="payment-details-title">
           <h2
             id="payment-details-title"
-            className="inline-flex items-center gap-2 font-display text-base font-extrabold uppercase tracking-tight text-white"
+            className="inline-flex items-center gap-2 font-display text-base font-extrabold uppercase tracking-tight text-black"
           >
             <CreditCard className="h-4 w-4 text-accent" aria-hidden="true" />
             Payment Details
@@ -212,7 +212,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
           <dl className="mt-3 space-y-2.5 text-sm">
             <div>
               <dt className="text-xs uppercase tracking-wide text-muted">Method</dt>
-              <dd className="mt-0.5 text-white">{PAYMENT_LABELS[paymentMethod]}</dd>
+              <dd className="mt-0.5 text-black">{PAYMENT_LABELS[paymentMethod]}</dd>
             </div>
             <div>
               <dt className="text-xs uppercase tracking-wide text-muted">Status</dt>
@@ -225,7 +225,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
             {order.transactionId ? (
               <div>
                 <dt className="text-xs uppercase tracking-wide text-muted">Transaction ID</dt>
-                <dd className="mt-0.5 break-all text-white">{order.transactionId}</dd>
+                <dd className="mt-0.5 break-all text-black">{order.transactionId}</dd>
               </div>
             ) : null}
             {order.paymentProofUrl ? (
@@ -236,7 +236,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
                     href={order.paymentProofUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-accent transition-colors hover:text-white"
+                    className="inline-flex items-center gap-1.5 text-accent transition-colors hover:text-black"
                   >
                     <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                     View uploaded proof
@@ -246,7 +246,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
             ) : null}
             <div>
               <dt className="text-xs uppercase tracking-wide text-muted">Amount</dt>
-              <dd className="mt-0.5 font-semibold text-white">
+              <dd className="mt-0.5 font-semibold text-black">
                 {formatPKR(order.totalAmount)}
               </dd>
             </div>
@@ -257,7 +257,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
       <section className="card p-5 sm:p-6" aria-labelledby="whatsapp-title">
         <h2
           id="whatsapp-title"
-          className="font-display text-lg font-extrabold uppercase tracking-tight text-white"
+          className="font-display text-lg font-extrabold uppercase tracking-tight text-black"
         >
           Confirm faster on WhatsApp
         </h2>

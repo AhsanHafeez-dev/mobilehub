@@ -62,8 +62,8 @@ function NavLinks({
         const linkClassName = cn(
           "group flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
           active
-            ? "bg-accent/15 text-white shadow-[inset_0_0_0_1px_rgba(255,107,0,0.35)]"
-            : "text-muted hover:bg-white/5 hover:text-white",
+            ? "bg-accent/15 text-accent shadow-[inset_0_0_0_1px_rgba(0,0,0,0.15)]"
+            : "text-muted hover:bg-black/5 hover:text-black",
         );
 
         return (
@@ -80,7 +80,7 @@ function NavLinks({
                 className={linkClassName}
               >
                 <Icon
-                  className="h-5 w-5 shrink-0 text-muted transition-colors group-hover:text-white"
+                  className="h-5 w-5 shrink-0 text-muted transition-colors group-hover:text-black"
                   aria-hidden="true"
                 />
                 <span className="flex-1">{item.label}</span>
@@ -96,7 +96,7 @@ function NavLinks({
                 <Icon
                   className={cn(
                     "h-5 w-5 shrink-0 transition-colors",
-                    active ? "text-accent" : "text-muted group-hover:text-white",
+                    active ? "text-accent" : "text-muted group-hover:text-black",
                   )}
                   aria-hidden="true"
                 />
@@ -120,7 +120,7 @@ function Brand() {
         <Smartphone className="h-5 w-5" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <p className="truncate font-display text-sm font-semibold text-white">{STORE_NAME}</p>
+        <p className="truncate font-display text-sm font-semibold text-black">{STORE_NAME}</p>
         <p className="text-[10px] uppercase tracking-[0.18em] text-muted">Admin panel</p>
       </div>
     </div>
@@ -172,7 +172,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             aria-label="Open navigation menu"
             aria-expanded={mobileOpen}
             aria-controls="admin-mobile-nav"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-hairline text-white transition hover:border-accent/40 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-hairline text-black transition hover:border-accent/40 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -180,7 +180,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-white">
               <Smartphone className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span className="truncate text-sm font-semibold text-white">{STORE_NAME}</span>
+            <span className="truncate text-sm font-semibold text-black">{STORE_NAME}</span>
           </div>
           <span className="ml-auto shrink-0 rounded-full border border-hairline px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted">
             Admin
@@ -213,7 +213,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted transition hover:bg-white/5 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted transition hover:bg-black/5 hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>

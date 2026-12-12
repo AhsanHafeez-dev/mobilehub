@@ -49,17 +49,17 @@ export default function HeroBanner() {
 
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/75 to-navy-950/20 sm:bg-gradient-to-r sm:from-navy-950 sm:via-navy-950/70 sm:to-navy-950/10"
+          className="absolute inset-0 bg-gradient-to-t from-white via-white/80 to-white/20 sm:bg-gradient-to-r sm:from-white sm:via-white/75 sm:to-white/10"
         />
 
         <div className="absolute inset-0 flex flex-col justify-end gap-3 p-5 sm:max-w-2xl sm:justify-center sm:p-10 lg:p-14">
-          <span className="inline-flex w-fit -rotate-2 items-center gap-2 rounded-md bg-accent px-2.5 py-1 font-marker text-base leading-none text-navy-950 sm:text-lg">
+          <span className="inline-flex w-fit -rotate-2 items-center gap-2 rounded-md bg-accent px-2.5 py-1 font-marker text-base leading-none text-white sm:text-lg">
             HOT DEAL
           </span>
 
           <h1
             id="hero-title"
-            className="font-display text-3xl font-black uppercase leading-[1.02] tracking-tight text-white sm:text-5xl lg:text-6xl"
+            className="font-display text-3xl font-black uppercase leading-[1.02] tracking-tight text-black sm:text-5xl lg:text-6xl"
           >
             Power Up Your
             <br />
@@ -76,7 +76,7 @@ export default function HeroBanner() {
               Shop Now
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-black/70">
               <Truck className="h-4 w-4 text-accent" aria-hidden="true" />
               Nationwide delivery
             </span>

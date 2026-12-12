@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+﻿import { prisma } from "@/lib/prisma";
 import type { Product } from "@/types";
 
 const demoProducts: Product[] = [
@@ -13,6 +13,8 @@ const demoProducts: Product[] = [
     imageUrl: "/images/products/smartphone.svg",
     cloudinaryPublicId: null,
     inStock: true,
+    discountPercent: null,
+    variants: [],
   },
   {
     id: "demo-galaxy-s24-ultra",
@@ -25,6 +27,8 @@ const demoProducts: Product[] = [
     imageUrl: "/images/products/smartphone-alt.svg",
     cloudinaryPublicId: null,
     inStock: true,
+    discountPercent: null,
+    variants: [],
   },
   {
     id: "demo-anker-65w-charger",
@@ -37,6 +41,8 @@ const demoProducts: Product[] = [
     imageUrl: "/images/products/charger.svg",
     cloudinaryPublicId: null,
     inStock: true,
+    discountPercent: null,
+    variants: [],
   },
   {
     id: "demo-baseus-cable",
@@ -49,6 +55,8 @@ const demoProducts: Product[] = [
     imageUrl: "/images/products/cable.svg",
     cloudinaryPublicId: null,
     inStock: false,
+    discountPercent: null,
+    variants: [],
   },
   {
     id: "demo-airpods-pro-2",
@@ -61,6 +69,8 @@ const demoProducts: Product[] = [
     imageUrl: "/images/products/earbuds.svg",
     cloudinaryPublicId: null,
     inStock: true,
+    discountPercent: null,
+    variants: [],
   },
   {
     id: "demo-jbl-tune-770nc",
@@ -73,6 +83,8 @@ const demoProducts: Product[] = [
     imageUrl: "/images/products/headphones.svg",
     cloudinaryPublicId: null,
     inStock: true,
+    discountPercent: null,
+    variants: [],
   },
   {
     id: "demo-spigen-case",
@@ -85,6 +97,8 @@ const demoProducts: Product[] = [
     imageUrl: "/images/products/case.svg",
     cloudinaryPublicId: null,
     inStock: true,
+    discountPercent: null,
+    variants: [],
   },
   {
     id: "demo-apple-watch-s9",
@@ -97,6 +111,8 @@ const demoProducts: Product[] = [
     imageUrl: "/images/products/watch.svg",
     cloudinaryPublicId: null,
     inStock: true,
+    discountPercent: null,
+    variants: [],
   },
 ];
 
@@ -117,6 +133,11 @@ export async function getProducts(): Promise<Product[]> {
   try {
     return await prisma.product.findMany({
       orderBy: { createdAt: "desc" },
+      include: {
+        variants: {
+          orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        },
+      },
     });
   } catch (error) {
     if (canFallbackToDemo()) {
@@ -132,7 +153,14 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     return demoProducts.find((product) => product.slug === slug) ?? null;
   }
 
-  return prisma.product.findUnique({ where: { slug } });
+  return prisma.product.findUnique({
+    where: { slug },
+    include: {
+      variants: {
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+      },
+    },
+  });
 }
 
 export { demoProducts };

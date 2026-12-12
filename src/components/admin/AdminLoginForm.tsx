@@ -17,7 +17,7 @@ import {
 const STORE_NAME = process.env.NEXT_PUBLIC_STORE_NAME?.trim() || "Mobile Hub";
 
 const INPUT_CLASS =
-  "h-11 w-full rounded-xl border border-hairline bg-navy-900 pl-10 pr-3 text-sm text-white placeholder:text-muted/50 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20";
+  "h-11 w-full rounded-xl border border-hairline bg-navy-900 pl-10 pr-3 text-sm text-black placeholder:text-muted/70 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20";
 
 function safeNextPath(value: string | null): string {
   if (!value) return "/admin";
@@ -80,13 +80,13 @@ export function AdminLoginForm() {
           <Smartphone className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="truncate font-display text-base font-semibold text-white">{STORE_NAME}</p>
+          <p className="truncate font-display text-base font-semibold text-black">{STORE_NAME}</p>
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Admin panel</p>
         </div>
       </div>
 
       <div className="mt-7">
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-white">Welcome back</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-black">Welcome back</h1>
         <p className="mt-1.5 text-sm text-muted">Sign in to manage products and orders.</p>
       </div>
 
@@ -153,7 +153,7 @@ export function AdminLoginForm() {
               onClick={() => setShowPassword((current) => !current)}
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
-              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-muted transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-muted transition hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
               disabled={submitting}
             >
               {showPassword ? (

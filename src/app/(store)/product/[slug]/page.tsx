@@ -6,7 +6,7 @@ import ProductCard from "@/components/store/ProductCard";
 import ProductImage from "@/components/store/ProductImage";
 import ProductPurchasePanel from "@/components/store/ProductPurchasePanel";
 import { getProductBySlug, getProducts } from "@/lib/catalog";
-import { categoryLabel, cn, formatPKR } from "@/lib/utils";
+import { categoryLabel, cn, discountedPrice, formatPKR, hasDiscount } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -46,13 +46,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
     })
     .slice(0, 4);
 
+  const showDiscount = hasDiscount(product.discountPercent);
+  const salePrice = discountedPrice(product.price, product.discountPercent);
+
   const specs = [
     { label: "Category", value: categoryLabel(product.category) },
     {
       label: "Stock status",
       value: product.inStock ? "In stock — ready to ship" : "Currently out of stock",
     },
-    { label: "Price", value: formatPKR(product.price) },
+    { label: "Price", value: formatPKR(salePrice) },
+    ...(showDiscount ? [{ label: "Discount", value: `${product.discountPercent}% off (was ${formatPKR(product.price)})` }] : []),
     { label: "Product code", value: product.slug.toUpperCase() },
     { label: "Delivery", value: "2–5 working days across Pakistan" },
     { label: "Payment", value: "Cash on delivery, EasyPaisa or bank transfer" },
@@ -78,7 +82,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <li aria-hidden="true">
             <ChevronRight className="h-3.5 w-3.5" />
           </li>
-          <li aria-current="page" className="line-clamp-1 font-medium text-white">
+          <li aria-current="page" className="line-clamp-1 font-medium text-black">
             {product.name}
           </li>
         </ol>
@@ -94,7 +98,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             containerClassName="aspect-square w-full"
           />
           <div className="absolute left-3 top-3 flex flex-wrap gap-2">
-            <span className="badge border-accent/40 bg-navy-950/80 text-accent backdrop-blur">
+            <span className="badge border-accent/40 bg-white/90 text-accent backdrop-blur">
               {categoryLabel(product.category)}
             </span>
             <span
@@ -115,14 +119,26 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <p className="font-marker text-lg text-accent">
               {product.inStock ? "Ready to ship" : "Restocking soon"}
             </p>
-            <h1 className="font-display text-3xl font-black uppercase leading-tight tracking-tight text-white sm:text-4xl">
+            <h1 className="font-display text-3xl font-black uppercase leading-tight tracking-tight text-black sm:text-4xl">
               {product.name}
             </h1>
           </div>
 
-          <p className="font-display text-3xl font-extrabold text-accent sm:text-4xl">
-            {formatPKR(product.price)}
-          </p>
+          <div>
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <p className="font-display text-3xl font-extrabold text-accent sm:text-4xl">
+                {formatPKR(salePrice)}
+              </p>
+              {showDiscount ? (
+                <span className="text-lg text-muted line-through">{formatPKR(product.price)}</span>
+              ) : null}
+            </div>
+            {showDiscount ? (
+              <span className="mt-2 inline-flex rounded-md bg-emerald-500/15 px-2 py-1 text-xs font-semibold text-emerald-300">
+                -{product.discountPercent}% OFF
+              </span>
+            ) : null}
+          </div>
 
           <p className="text-sm leading-relaxed text-muted sm:text-base">
             {product.description}
@@ -130,7 +146,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           <ProductPurchasePanel product={product} />
 
-          <div className="grid gap-3 rounded-xl border border-hairline bg-navy-800/60 p-3 text-xs text-muted sm:grid-cols-3">
+          <div className="grid gap-3 rounded-xl border border-hairline bg-white p-3 text-xs text-muted sm:grid-cols-3">
             <span className="inline-flex items-center gap-2">
               <Truck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               Nationwide delivery
@@ -148,7 +164,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <section aria-labelledby="product-specs-title" className="card p-4 sm:p-5">
             <h2
               id="product-specs-title"
-              className="font-display text-base font-extrabold uppercase tracking-tight text-white"
+              className="font-display text-base font-extrabold uppercase tracking-tight text-black"
             >
               Specifications
             </h2>
@@ -159,7 +175,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   className="flex items-start justify-between gap-4 py-2 first:pt-0 last:pb-0"
                 >
                   <dt className="shrink-0 text-muted">{spec.label}</dt>
-                  <dd className="text-right font-medium text-white">{spec.value}</dd>
+                  <dd className="text-right font-medium text-black">{spec.value}</dd>
                 </div>
               ))}
             </dl>
@@ -178,7 +194,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </div>
             <Link
               href="/#catalog"
-              className="hidden text-xs font-semibold uppercase tracking-wide text-accent transition-colors hover:text-white sm:inline-flex"
+              className="hidden text-xs font-semibold uppercase tracking-wide text-accent transition-colors hover:text-black sm:inline-flex"
             >
               View all
             </Link>

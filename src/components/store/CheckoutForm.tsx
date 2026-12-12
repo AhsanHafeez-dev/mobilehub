@@ -200,6 +200,7 @@ export default function CheckoutForm() {
           items: items.map((item) => ({
             productId: item.productId,
             quantity: item.quantity,
+            variantId: item.variantId ?? null,
           })),
         }),
       });
@@ -272,7 +273,7 @@ export default function CheckoutForm() {
         ) : null}
 
         <fieldset className="space-y-4">
-          <legend className="font-display text-base font-extrabold uppercase tracking-tight text-white">
+          <legend className="font-display text-base font-extrabold uppercase tracking-tight text-black">
             Delivery Details
           </legend>
 
@@ -394,7 +395,7 @@ export default function CheckoutForm() {
         </fieldset>
 
         <fieldset>
-          <legend className="font-display text-base font-extrabold uppercase tracking-tight text-white">
+          <legend className="font-display text-base font-extrabold uppercase tracking-tight text-black">
             Payment Method
           </legend>
 
@@ -409,7 +410,7 @@ export default function CheckoutForm() {
                     "flex min-h-[84px] cursor-pointer flex-col gap-2 rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-accent/50",
                     selected
                       ? "border-accent bg-accent/10"
-                      : "border-hairline bg-navy-950/40 hover:border-white/25",
+                      : "border-hairline bg-white/70 hover:border-black/20",
                   )}
                 >
                   <input
@@ -434,7 +435,7 @@ export default function CheckoutForm() {
                       ) : null}
                     </span>
                   </span>
-                  <span className="block text-sm font-semibold text-white">
+                  <span className="block text-sm font-semibold text-black">
                     {PAYMENT_LABELS[method]}
                   </span>
                 </label>
@@ -447,19 +448,19 @@ export default function CheckoutForm() {
           ) : null}
 
           {form.paymentMethod === "COD" ? (
-            <p className="mt-3 rounded-lg border border-hairline bg-navy-950/40 px-3 py-2.5 text-sm leading-relaxed text-muted">
+            <p className="mt-3 rounded-lg border border-hairline bg-white/70 px-3 py-2.5 text-sm leading-relaxed text-muted">
               Pay in cash when your order is delivered. Please keep the exact amount ready.
             </p>
           ) : null}
 
           {form.paymentMethod === "EASYPAISA" ? (
             <div className="mt-3 space-y-1.5 rounded-lg border border-accent/30 bg-accent/5 px-3 py-3 text-sm">
-              <p className="font-semibold text-white">
+              <p className="font-semibold text-black">
                 Send {formatPKR(subtotal)} to EasyPaisa
               </p>
               <p className="text-muted">
                 Account number:{" "}
-                <span className="font-semibold tracking-wide text-white">
+                <span className="font-semibold tracking-wide text-black">
                   {EASYPAISA_NUMBER}
                 </span>
               </p>
@@ -472,23 +473,23 @@ export default function CheckoutForm() {
 
           {form.paymentMethod === "BANK_TRANSFER" ? (
             <div className="mt-3 space-y-1.5 rounded-lg border border-accent/30 bg-accent/5 px-3 py-3 text-sm">
-              <p className="font-semibold text-white">
+              <p className="font-semibold text-black">
                 Transfer {formatPKR(subtotal)} to our bank account
               </p>
               <dl className="grid gap-1">
                 <div className="flex items-start justify-between gap-3">
                   <dt className="text-muted">Bank</dt>
-                  <dd className="text-right font-medium text-white">{BANK_NAME}</dd>
+                  <dd className="text-right font-medium text-black">{BANK_NAME}</dd>
                 </div>
                 <div className="flex items-start justify-between gap-3">
                   <dt className="text-muted">Account title</dt>
-                  <dd className="text-right font-medium text-white">
+                  <dd className="text-right font-medium text-black">
                     {BANK_ACCOUNT_TITLE}
                   </dd>
                 </div>
                 <div className="flex items-start justify-between gap-3">
                   <dt className="text-muted">IBAN</dt>
-                  <dd className="break-all text-right font-medium text-white">
+                  <dd className="break-all text-right font-medium text-black">
                     {BANK_IBAN}
                   </dd>
                 </div>
@@ -547,7 +548,7 @@ export default function CheckoutForm() {
               "rounded-xl border border-dashed p-4 transition-colors",
               dragging
                 ? "border-accent bg-accent/10"
-                : "border-hairline bg-navy-950/40",
+                : "border-hairline bg-white/70",
             )}
           >
             <input
@@ -579,7 +580,7 @@ export default function CheckoutForm() {
                   className={cn("h-7 w-7", uploading ? "animate-pulse text-accent" : "text-muted")}
                   aria-hidden="true"
                 />
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-medium text-black">
                   Drag &amp; drop a payment screenshot
                 </p>
                 <p className="text-xs text-muted">PNG, JPG, WebP or GIF · max 5MB</p>

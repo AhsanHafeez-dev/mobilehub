@@ -28,7 +28,7 @@ export default function OrderSummary({
       <div className="flex items-baseline justify-between gap-3">
         <h2
           className={cn(
-            "font-display font-extrabold uppercase tracking-tight text-white",
+            "font-display font-extrabold uppercase tracking-tight text-black",
             compact ? "text-base" : "text-lg",
           )}
         >
@@ -48,8 +48,9 @@ export default function OrderSummary({
           {items.map((item) => {
             const imageSize = compact ? 48 : 64;
 
+            const variantLabel = [item.color, item.size].filter(Boolean).join(" / ");
             return (
-              <li key={item.productId} className="flex items-start gap-3">
+              <li key={`${item.productId}::${item.variantId ?? ""}`} className="flex items-start gap-3">
                 <div
                   className="relative shrink-0 overflow-hidden rounded-lg border border-hairline bg-navy-700/60"
                   style={{ width: imageSize, height: imageSize }}
@@ -66,7 +67,7 @@ export default function OrderSummary({
                 <div className="min-w-0 flex-1">
                   <p
                     className={cn(
-                      "line-clamp-2 font-medium leading-snug text-white",
+                      "line-clamp-2 font-medium leading-snug text-black",
                       compact ? "text-xs" : "text-sm",
                     )}
                   >
@@ -75,11 +76,12 @@ export default function OrderSummary({
                   <p className="mt-0.5 text-xs text-muted">
                     {formatPKR(item.price)} × {item.quantity}
                   </p>
+                  {variantLabel ? <p className="mt-0.5 text-[11px] text-muted">{variantLabel}</p> : null}
                 </div>
 
                 <p
                   className={cn(
-                    "shrink-0 font-semibold text-white",
+                    "shrink-0 font-semibold text-black",
                     compact ? "text-xs" : "text-sm",
                   )}
                 >
@@ -94,7 +96,7 @@ export default function OrderSummary({
       <div className="mt-4 space-y-2 border-t border-hairline pt-4">
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted">Subtotal</span>
-          <span className="font-display text-lg font-extrabold text-white">
+          <span className="font-display text-lg font-extrabold text-black">
             {formatPKR(computedSubtotal)}
           </span>
         </div>

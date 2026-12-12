@@ -4,4 +4,4 @@ export const PHONE_PATTERN =
 
 export const ADMIN_COOKIE = "admin_session";
 
-export const STORE_NAME = process.env.NEXT_PUBLIC_STORE_NAME || "Mobile Hub";
+export const STORE_NAME = process.env.NEXT_PUBLIC_STORE_NAME || "ABBASI COMMUNICATION";
