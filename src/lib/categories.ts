@@ -59,7 +59,14 @@ export async function getCategoryRecords(): Promise<CategoryRecord[]> {
     await ensureDefaultCategories();
     const rows = await prisma.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] });
     if (rows.length === 0) return DEFAULT_CATEGORIES;
-    return rows.map((r) => ({ id: r.id, name: r.name, slug: r.slug, sortOrder: r.sortOrder, createdAt: r.createdAt.toISOString(), updatedAt: r.updatedAt.toISOString() }));
+    return rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      slug: canonicalCategorySlug(r.slug) || r.slug,
+      sortOrder: r.sortOrder,
+      createdAt: r.createdAt.toISOString(),
+      updatedAt: r.updatedAt.toISOString(),
+    }));
   } catch {
     return DEFAULT_CATEGORIES;
   }

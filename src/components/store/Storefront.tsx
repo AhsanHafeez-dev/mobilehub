@@ -56,6 +56,9 @@ export default function Storefront({ products, categories: initialCategories }: 
       : CATEGORIES.map((slug, i) => ({ id: slug, name: CATEGORY_LABELS[slug], slug, sortOrder: i * 10 }))
   );
   useEffect(() => {
+    if (initialCategories && initialCategories.length > 0) setCategories(initialCategories);
+  }, [initialCategories]);
+  useEffect(() => {
     let active = true;
     const load = async () => {
       try {

@@ -80,11 +80,10 @@ export default function ProductCard({
   return (
     <>
       <article className="card group flex h-full flex-col overflow-hidden transition-colors duration-200 hover:border-accent/60">
-        <button
-          type="button"
-          onClick={handleQuickView}
+        <Link
+          href={`/products/${product.slug}`}
           className="relative block w-full cursor-pointer overflow-hidden"
-          aria-label={`Quick view ${product.name}`}
+          aria-label={`View ${product.name}`}
         >
           <ProductImage
             src={displayImage}
@@ -93,7 +92,7 @@ export default function ProductCard({
             containerClassName="aspect-square w-full"
             className="transition-transform duration-300 group-hover:scale-[1.03]"
           />
-        </button>
+        </Link>
 
         <div className="flex flex-1 flex-col gap-2.5 p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -113,7 +112,7 @@ export default function ProductCard({
           </div>
 
           <Link
-            href={`/product/${product.slug}`}
+            href={`/products/${product.slug}`}
             className="line-clamp-2 font-display text-sm font-extrabold uppercase leading-snug tracking-tight text-black transition-colors hover:text-accent sm:text-base"
           >
             {product.name}

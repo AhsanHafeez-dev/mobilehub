@@ -43,7 +43,8 @@ export default function Header() {
     void load();
     const onFocus = () => { void load(); };
     window.addEventListener("focus", onFocus);
-    return () => { active = false; window.removeEventListener("focus", onFocus); };
+    window.addEventListener("categories-updated", onFocus as EventListener);
+    return () => { active = false; window.removeEventListener("focus", onFocus); window.removeEventListener("categories-updated", onFocus as EventListener); };
   }, []);
 
   useEffect(() => {
@@ -185,6 +186,12 @@ export default function Header() {
             </div>
 
             <nav className="flex-1 overflow-y-auto bg-white px-3 py-3" aria-label="Product categories">
+              <div className="mb-3">
+                <Link href="/products" onClick={() => setMobileMenuOpen(false)} className="flex min-h-[44px] w-full items-center rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-black hover:bg-black/[0.05]">
+                  All Products Page
+                </Link>
+              </div>
+              <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Filter by category</p>
               <div className="flex flex-col gap-1.5">
                 <button
                   type="button"
