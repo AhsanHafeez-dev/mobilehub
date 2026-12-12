@@ -15,7 +15,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { CATEGORIES, CATEGORY_LABELS, type Category, type Product } from "@/types";
+import { CATEGORIES, CATEGORY_LABELS, type CategoryRecord, type Product } from "@/types";
 import { categoryLabel, cn, formatPKR, slugify } from "@/lib/utils";
 import { optimizedImageUrl } from "@/lib/image";
 import { ImageDropzone } from "@/components/admin/ImageDropzone";
@@ -42,7 +42,7 @@ type FormState = {
   description: string;
   price: string;
   discountPercent: string;
-  category: Category;
+  category: string;
   inStock: boolean;
   file: File | null;
   existingImageUrl: string;
@@ -74,13 +74,13 @@ function createEmptyVariant(): VariantForm {
   };
 }
 
-function createEmptyForm(): FormState {
+function createEmptyForm(defaultCategory: string = CATEGORIES[0]): FormState {
   return {
     name: "",
     description: "",
     price: "",
     discountPercent: "",
-    category: CATEGORIES[0],
+    category: defaultCategory,
     inStock: true,
     file: null,
     existingImageUrl: "",
@@ -98,9 +98,7 @@ function formFromProduct(product: Product): FormState {
       product.discountPercent !== null && product.discountPercent !== undefined
         ? String(product.discountPercent)
         : "",
-    category: (CATEGORIES as readonly string[]).includes(product.category)
-      ? (product.category as Category)
-      : CATEGORIES[0],
+    category: product.category || CATEGORIES[0],
     inStock: product.inStock,
     file: null,
     existingImageUrl: product.imageUrl,
@@ -192,11 +190,16 @@ function toProduct(value: unknown, fallback: Product): Product {
   };
 }
 
-export function ProductManager({ initialProducts }: { initialProducts: Product[] }) {
+export function ProductManager({ initialProducts, categories: initialCategories }: { initialProducts: Product[]; categories?: CategoryRecord[] }) {
   const router = useRouter();
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState<Category | "ALL">("ALL");
+  const [categories, setCategories] = useState<CategoryRecord[]>(
+    (initialCategories && initialCategories.length > 0)
+      ? initialCategories
+      : CATEGORIES.map((slug, i) => ({ id: slug, name: CATEGORY_LABELS[slug], slug, sortOrder: i * 10 }))
+  );
+  const [category, setCategory] = useState<string>("ALL");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [form, setForm] = useState<FormState>(createEmptyForm);
@@ -209,18 +212,41 @@ export function ProductManager({ initialProducts }: { initialProducts: Product[]
 
   const submitting = stage !== "idle";
 
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const res = await fetch("/api/categories", { cache: "no-store" });
+        const data = await res.json().catch(() => ({}));
+        if (!active || !res.ok || !Array.isArray((data as any).categories)) return;
+        const next = (data as any).categories as CategoryRecord[];
+        if (next.length > 0) {
+          setCategories(next);
+          setForm((current) => {
+            if (next.some((c) => c.slug.toUpperCase() === (current.category || "").toUpperCase())) return current;
+            return { ...current, category: next[0].slug };
+          });
+        }
+      } catch {}
+    };
+    void load();
+    return () => { active = false; };
+  }, []);
+
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
+    const selected = category.trim().toUpperCase();
 
     return products.filter((product) => {
-      if (category !== "ALL" && product.category !== category) return false;
+      const productCategory = (product.category || "").trim().toUpperCase();
+      if (selected !== "ALL" && productCategory !== selected) return false;
       if (!query) return true;
       return (
         product.name.toLowerCase().includes(query) ||
-        categoryLabel(product.category).toLowerCase().includes(query)
+        (categories.find((c)=>c.slug.toUpperCase()===productCategory)?.name || categoryLabel(product.category)).toLowerCase().includes(query)
       );
     });
-  }, [products, search, category]);
+  }, [products, search, category, categories]);
 
   useEffect(() => {
     if (!banner) return;
@@ -259,7 +285,7 @@ export function ProductManager({ initialProducts }: { initialProducts: Product[]
 
   function openCreate() {
     setEditing(null);
-    setForm(createEmptyForm());
+    setForm(createEmptyForm(categories[0]?.slug || CATEGORIES[0]));
     setFormError(null);
     setModalOpen(true);
   }
@@ -275,7 +301,7 @@ export function ProductManager({ initialProducts }: { initialProducts: Product[]
     if (submitting) return;
     setModalOpen(false);
     setEditing(null);
-    setForm(createEmptyForm());
+    setForm(createEmptyForm(categories[0]?.slug || CATEGORIES[0]));
     setFormError(null);
   }
 
@@ -642,14 +668,14 @@ export function ProductManager({ initialProducts }: { initialProducts: Product[]
         </div>
         <select
           value={category}
-          onChange={(event) => setCategory(event.target.value as Category | "ALL")}
+          onChange={(event) => setCategory(event.target.value)}
           aria-label="Filter products by category"
           className={cn(INPUT_CLASS, "sm:w-56 [&>option]:bg-navy-800")}
         >
           <option value="ALL">All categories</option>
-          {CATEGORIES.map((option) => (
-            <option key={option} value={option}>
-              {CATEGORY_LABELS[option]}
+          {categories.map((option) => (
+            <option key={option.slug} value={option.slug}>
+              {option.name}
             </option>
           ))}
         </select>
@@ -737,7 +763,7 @@ export function ProductManager({ initialProducts }: { initialProducts: Product[]
                       </div>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">
-                      {categoryLabel(product.category)}
+                      {(categories.find((c)=>c.slug===product.category)?.name || categoryLabel(product.category))}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-sm">
                       {product.discountPercent ? (
@@ -820,7 +846,7 @@ export function ProductManager({ initialProducts }: { initialProducts: Product[]
                       <div className="min-w-0">
                         <p className="truncate font-medium text-black">{product.name}</p>
                         <p className="mt-0.5 text-xs text-muted">
-                          {categoryLabel(product.category)}
+                          {(categories.find((c)=>c.slug.toUpperCase()===(product.category||"").toUpperCase())?.name || categoryLabel(product.category))}
                         </p>
                       </div>
                       <p className="shrink-0 text-sm font-semibold text-black">
@@ -1032,15 +1058,15 @@ export function ProductManager({ initialProducts }: { initialProducts: Product[]
                       onChange={(event) =>
                         setForm((current) => ({
                           ...current,
-                          category: event.target.value as Category,
+                          category: event.target.value,
                         }))
                       }
                       className={cn(INPUT_CLASS, "[&>option]:bg-navy-800")}
                       disabled={submitting}
                     >
-                      {CATEGORIES.map((option) => (
-                        <option key={option} value={option}>
-                          {CATEGORY_LABELS[option]}
+                      {categories.map((option) => (
+                        <option key={option.slug} value={option.slug}>
+                          {option.name}
                         </option>
                       ))}
                     </select>

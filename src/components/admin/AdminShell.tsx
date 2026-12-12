@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Menu,
   Package,
+  Shapes,
   ShoppingCart,
   Smartphone,
   Store,
@@ -31,6 +32,7 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/products", label: "Products", icon: Package },
+  { href: "/admin/categories", label: "Categories", icon: Shapes },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   {
     href: "/",

@@ -3,6 +3,8 @@ import { AlertTriangle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import type { Product } from "@/types";
 import { ProductManager } from "@/components/admin/ProductManager";
+import { getCategoryRecords } from "@/lib/categories";
+import type { CategoryRecord } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -12,9 +14,11 @@ export const metadata: Metadata = {
 
 export default async function AdminProductsPage() {
   let products: Product[] = [];
+  let categories: CategoryRecord[] = [];
   let loadError: string | null = null;
 
   try {
+    categories = await getCategoryRecords();
     const rows = await prisma.product.findMany({
       orderBy: { createdAt: "desc" },
       include: { variants: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] } },
@@ -72,7 +76,7 @@ export default async function AdminProductsPage() {
         </div>
       ) : null}
 
-      <ProductManager initialProducts={products} />
+      <ProductManager initialProducts={products} categories={categories} />
     </div>
   );
 }

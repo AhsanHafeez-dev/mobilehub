@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PackageSearch, SlidersHorizontal } from "lucide-react";
-import { CATEGORIES, CATEGORY_LABELS, type Category, type Product } from "@/types";
+import { CATEGORIES, CATEGORY_LABELS, type CategoryRecord, type Product } from "@/types";
 import { useUIStore, type SortOption } from "@/store/ui";
 import { useHydratedCart } from "@/store/cart";
 import { categoryLabel, cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ import EmptyState from "./EmptyState";
 
 export interface StorefrontProps {
   products: Product[];
+  categories?: CategoryRecord[];
 }
 
 const SORT_OPTIONS: Array<{ value: SortOption; label: string }> = [
@@ -27,7 +28,7 @@ function timeValue(value: string | Date | undefined): number {
   return Number.isNaN(time) ? 0 : time;
 }
 
-export default function Storefront({ products }: StorefrontProps) {
+export default function Storefront({ products, categories: initialCategories }: StorefrontProps) {
   const router = useRouter();
   const { addItem } = useHydratedCart();
 
@@ -39,6 +40,37 @@ export default function Storefront({ products }: StorefrontProps) {
   const setSort = useUIStore((state) => state.setSort);
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [categoryDrawerOpen, setCategoryDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!categoryDrawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setCategoryDrawerOpen(false); };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => { window.removeEventListener("keydown", onKeyDown); document.body.style.overflow = prev; };
+  }, [categoryDrawerOpen]);
+  const [categories, setCategories] = useState<CategoryRecord[]>(
+    (initialCategories && initialCategories.length > 0)
+      ? initialCategories
+      : CATEGORIES.map((slug, i) => ({ id: slug, name: CATEGORY_LABELS[slug], slug, sortOrder: i * 10 }))
+  );
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const res = await fetch('/api/categories', { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (!active || !res.ok || !Array.isArray((data as any).categories)) return;
+        const next = (data as any).categories as CategoryRecord[];
+        if (next.length > 0) setCategories(next);
+      } catch {}
+    };
+    void load();
+    const onFocus = () => { void load(); };
+    window.addEventListener('focus', onFocus);
+    return () => { active = false; window.removeEventListener('focus', onFocus); };
+  }, []);
 
   const handleBuyNow = useCallback(
     (product: Product, variant?: any) => {
@@ -58,15 +90,20 @@ export default function Storefront({ products }: StorefrontProps) {
     [addItem, router],
   );
 
+  const normCat = (v: string) => (v || "").trim().toUpperCase().replace(/-/g, "_");
+  const normalizedSelectedCategory = normCat(category);
   const filteredProducts = useMemo(() => {
     const term = query.trim().toLowerCase();
 
     const result = products.filter((product) => {
-      if (category !== "ALL" && product.category !== category) return false;
+      const productCategory = normCat(product.category || "");
+      if (normalizedSelectedCategory !== "ALL" && productCategory !== normalizedSelectedCategory) return false;
       if (!term) return true;
 
-      const haystack =
-        `${product.name} ${product.description} ${categoryLabel(product.category)}`.toLowerCase();
+      const categoryName =
+        categories.find((c) => normCat(c.slug) === productCategory)?.name ||
+        categoryLabel(product.category);
+      const haystack = `${product.name} ${product.description} ${categoryName}`.toLowerCase();
       return haystack.includes(term);
     });
 
@@ -81,7 +118,7 @@ export default function Storefront({ products }: StorefrontProps) {
     }
 
     return sorted;
-  }, [products, query, category, sort]);
+  }, [products, query, normalizedSelectedCategory, sort, categories]);
 
   const isFiltered = query.trim().length > 0 || category !== "ALL";
 
@@ -90,8 +127,8 @@ export default function Storefront({ products }: StorefrontProps) {
     setCategory("ALL");
   }
 
-  function selectCategory(next: "ALL" | Category) {
-    setCategory(next);
+  function selectCategory(next: string) {
+    setCategory(next.trim());
   }
 
   return (
@@ -131,42 +168,82 @@ export default function Storefront({ products }: StorefrontProps) {
         </div>
       </div>
 
-      <div
-        className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
-        role="group"
-        aria-label="Filter by category"
-      >
+      <div className="mt-5">
         <button
           type="button"
-          onClick={() => selectCategory("ALL")}
-          aria-pressed={category === "ALL"}
-          className={cn(
-            "inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
-            category === "ALL"
-              ? "border-accent bg-accent text-white"
-              : "border-hairline bg-navy-800 text-muted hover:border-accent/50 hover:text-black",
-          )}
+          onClick={() => setCategoryDrawerOpen(true)}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-hairline bg-navy-800 px-4 py-2 text-sm font-semibold text-black transition-colors hover:border-accent/50"
+          aria-haspopup="dialog"
+          aria-expanded={categoryDrawerOpen}
+          aria-controls="category-drawer"
         >
-          All Products
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          <span>Categories</span>
+          <span className="ml-1 rounded-full bg-black/5 px-2 py-0.5 text-xs font-medium text-muted">
+            {normalizedSelectedCategory === "ALL" ? "All Products" : (categories.find((c) => c.slug.toUpperCase() === normalizedSelectedCategory)?.name || categoryLabel(category))}
+          </span>
         </button>
-
-        {CATEGORIES.map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => selectCategory(item)}
-            aria-pressed={category === item}
-            className={cn(
-              "inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
-              category === item
-                ? "border-accent bg-accent text-white"
-                : "border-hairline bg-navy-800 text-muted hover:border-accent/50 hover:text-black",
-            )}
-          >
-            {CATEGORY_LABELS[item]}
-          </button>
-        ))}
       </div>
+
+      {categoryDrawerOpen ? (
+        <div className="fixed inset-0 z-[200]" role="dialog" aria-modal="true" aria-label="Categories" id="category-drawer">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/35"
+            aria-label="Close categories"
+            onClick={() => setCategoryDrawerOpen(false)}
+          />
+          <aside className="category-drawer-panel absolute inset-y-0 left-0 z-10 flex w-[min(20rem,85vw)] flex-col border-r border-hairline bg-white text-black shadow-2xl">
+            <div className="flex items-center justify-between border-b border-hairline bg-white px-4 py-4">
+              <div>
+                <p className="font-marker text-base text-accent">Browse</p>
+                <h3 className="text-base font-semibold text-black">Categories</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCategoryDrawerOpen(false)}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-hairline text-muted hover:text-black"
+                aria-label="Close categories"
+              >
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto bg-white px-3 py-3" aria-label="Product categories">
+              <div className="flex flex-col gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => { selectCategory("ALL"); setCategoryDrawerOpen(false); }}
+                  aria-pressed={normalizedSelectedCategory === "ALL"}
+                  className={cn(
+                    "flex min-h-[44px] w-full items-center rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors",
+                    normalizedSelectedCategory === "ALL"
+                      ? "bg-accent text-white"
+                      : "bg-white text-black hover:bg-black/[0.05]",
+                  )}
+                >
+                  All Products
+                </button>
+                {categories.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => { selectCategory(item.slug); setCategoryDrawerOpen(false); }}
+                    aria-pressed={normalizedSelectedCategory === normCat(item.slug)}
+                    className={cn(
+                      "flex min-h-[44px] w-full items-center rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors",
+                      normalizedSelectedCategory === normCat(item.slug)
+                        ? "bg-accent text-white"
+                        : "bg-white text-black hover:bg-black/[0.05]",
+                    )}
+                  >
+                    {item.name}
+                  </button>
+                ))}
+              </div>
+            </nav>
+          </aside>
+        </div>
+      ) : null}
 
       <div className="mt-5 flex items-center justify-between gap-3">
         <p className="text-xs font-medium text-muted" aria-live="polite">

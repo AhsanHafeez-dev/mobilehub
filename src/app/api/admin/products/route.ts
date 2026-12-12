@@ -5,6 +5,7 @@ import { isAdminAuthenticated } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/utils";
 import { productSchema } from "@/lib/validation";
+import { canonicalCategorySlug } from "@/lib/categories";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -81,7 +82,7 @@ export async function POST(request: NextRequest) {
             slug,
             description: data.description,
             price: data.price,
-            category: data.category,
+            category: canonicalCategorySlug(data.category) || data.category,
             imageUrl: data.imageUrl,
             cloudinaryPublicId: data.cloudinaryPublicId ?? null,
             inStock: data.inStock,

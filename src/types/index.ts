@@ -18,6 +18,15 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   ACCESSORIES: "Accessories",
 };
 
+export interface CategoryRecord {
+  id: string;
+  name: string;
+  slug: string;
+  sortOrder?: number;
+  createdAt?: string | Date;
+  updatedAt?: string | Date;
+}
+
 export const PAYMENT_METHODS = ["COD", "EASYPAISA", "BANK_TRANSFER"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 

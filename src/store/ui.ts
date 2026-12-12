@@ -1,10 +1,8 @@
 "use client";
 
 import { create } from "zustand";
-import type { Category } from "@/types";
-
 export type SortOption = "NEWEST" | "PRICE_ASC" | "PRICE_DESC";
-export type CategoryFilter = "ALL" | Category;
+export type CategoryFilter = "ALL" | string;
 
 export interface UIState {
   query: string;

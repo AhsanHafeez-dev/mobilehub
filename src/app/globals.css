@@ -137,3 +137,13 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Category drawer */
+@keyframes category-drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+.category-drawer-panel {
+  animation: category-drawer-in 180ms ease-out;
+}

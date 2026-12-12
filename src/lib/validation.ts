@@ -61,7 +61,7 @@ export const productSchema = z.object({
   name: z.string().trim().min(2).max(150),
   description: z.string().trim().min(5).max(2000),
   price: z.number().positive().max(100_000_000),
-  category: z.enum(CATEGORIES),
+  category: z.string().trim().min(1).max(80),
   imageUrl: z.string().trim().min(1),
   cloudinaryPublicId: z.string().trim().nullable().optional(),
   inStock: z.boolean(),
@@ -82,3 +82,13 @@ export const loginSchema = z.object({
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 export type ProductVariantInput = z.infer<typeof productVariantSchema>;
+
+
+export const categorySchema = z.object({
+  name: z.string().trim().min(2).max(80),
+});
+
+export const categoryDeleteSchema = z.object({
+  mode: z.enum(["MOVE_TO_CATEGORY", "DELETE_PRODUCTS"]).optional().default("MOVE_TO_CATEGORY"),
+  moveToCategorySlug: z.string().trim().min(1).max(120).optional().nullable(),
+});
