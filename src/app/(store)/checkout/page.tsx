@@ -26,7 +26,7 @@ export default function CheckoutPage() {
 
         <p className="max-w-2xl text-sm leading-relaxed text-muted">
           Add your delivery details below. We will confirm your order on WhatsApp or by
-          phone before dispatch. Shipping is calculated at delivery.
+          phone before dispatch. Delivery is free inside Karachi.
         </p>
 
         <p className="inline-flex items-center gap-2 rounded-full border border-hairline bg-navy-800 px-3 py-1.5 text-xs font-medium text-muted">

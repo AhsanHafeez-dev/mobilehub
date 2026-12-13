@@ -183,6 +183,10 @@ export async function POST(request: NextRequest) {
       totalAmount += unitPrice * line.quantity;
     }
 
+    // Add delivery charge: 300 PKR for cities other than Karachi
+    const deliveryCity = (city || "").trim().toLowerCase();
+    const deliveryCharge = deliveryCity !== "karachi" ? 300 : 0;
+    totalAmount = totalAmount + deliveryCharge;
     totalAmount = Math.round(totalAmount * 100) / 100;
 
     let order: Order | null = null;

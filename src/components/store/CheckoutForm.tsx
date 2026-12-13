@@ -259,6 +259,11 @@ export default function CheckoutForm() {
 
   const requiresPaymentDetails = form.paymentMethod !== "COD";
 
+  // Delivery is free inside Karachi; every other city costs 300 PKR.
+  const trimmedCity = form.city.trim();
+  const deliveryCharge = trimmedCity && trimmedCity.toLowerCase() !== "karachi" ? 300 : 0;
+  const totalPayable = subtotal + deliveryCharge;
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start xl:grid-cols-[minmax(0,1fr)_400px]">
       <form onSubmit={handleSubmit} noValidate className="card space-y-6 p-4 sm:p-6">
@@ -456,7 +461,7 @@ export default function CheckoutForm() {
           {form.paymentMethod === "EASYPAISA" ? (
             <div className="mt-3 space-y-1.5 rounded-lg border border-accent/30 bg-accent/5 px-3 py-3 text-sm">
               <p className="font-semibold text-black">
-                Send {formatPKR(subtotal)} to EasyPaisa
+                Send {formatPKR(totalPayable)} to EasyPaisa
               </p>
               <p className="text-muted">
                 Account number:{" "}
@@ -474,7 +479,7 @@ export default function CheckoutForm() {
           {form.paymentMethod === "BANK_TRANSFER" ? (
             <div className="mt-3 space-y-1.5 rounded-lg border border-accent/30 bg-accent/5 px-3 py-3 text-sm">
               <p className="font-semibold text-black">
-                Transfer {formatPKR(subtotal)} to our bank account
+                Transfer {formatPKR(totalPayable)} to our bank account
               </p>
               <dl className="grid gap-1">
                 <div className="flex items-start justify-between gap-3">
@@ -622,7 +627,7 @@ export default function CheckoutForm() {
                 Placing order…
               </>
             ) : (
-              `Place Order · ${formatPKR(subtotal)}`
+              `Place Order · ${formatPKR(totalPayable)}`
             )}
           </button>
           <p className="flex items-start gap-2 text-xs leading-relaxed text-muted">
@@ -634,7 +639,7 @@ export default function CheckoutForm() {
       </form>
 
       <aside className="space-y-3 lg:sticky lg:top-24">
-        <OrderSummary items={items} subtotal={subtotal} />
+        <OrderSummary items={items} subtotal={subtotal} deliveryCharge={deliveryCharge} />
         <div className="card flex items-start gap-2 p-4 text-xs leading-relaxed text-muted">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
           <p>

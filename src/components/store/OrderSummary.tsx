@@ -6,6 +6,7 @@ import { cn, formatPKR } from "@/lib/utils";
 export interface OrderSummaryProps {
   items: CartItem[];
   subtotal?: number;
+  deliveryCharge?: number;
   compact?: boolean;
   className?: string;
 }
@@ -13,6 +14,7 @@ export interface OrderSummaryProps {
 export default function OrderSummary({
   items,
   subtotal,
+  deliveryCharge,
   compact = false,
   className,
 }: OrderSummaryProps) {
@@ -100,10 +102,20 @@ export default function OrderSummary({
             {formatPKR(computedSubtotal)}
           </span>
         </div>
-        <div className="flex items-center justify-between text-xs text-muted">
-          <span>Shipping</span>
-          <span>Calculated at delivery</span>
-        </div>
+        {deliveryCharge && deliveryCharge > 0 ? (
+          <>
+            <div className="flex items-center justify-between text-xs text-muted">
+              <span>Delivery</span>
+              <span className="font-semibold text-black">{formatPKR(deliveryCharge)}</span>
+            </div>
+            <div className="flex items-center justify-between border-t border-hairline pt-2 text-sm font-semibold text-black">
+              <span>Total</span>
+              <span className="font-display text-lg font-extrabold text-black">
+                {formatPKR(computedSubtotal + deliveryCharge)}
+              </span>
+            </div>
+          </>
+        ) : null}
       </div>
     </section>
   );

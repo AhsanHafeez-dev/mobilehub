@@ -147,3 +147,30 @@
 .category-drawer-panel {
   animation: category-drawer-in 180ms ease-out;
 }
+
+/* Floating WhatsApp button */
+.floating-whatsapp{
+  position:fixed;
+  bottom:2rem;
+  right:2rem;
+  z-index:100;
+}
+.floating-whatsapp .whatsapp-fab{
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  background:#25d366;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform .2s;
+}
+.floating-whatsapp .whatsapp-fab:hover{
+  transform:scale(1.1);
+}
+.floating-whatsapp .whatsapp-fab svg{
+  width:32px;
+  height:32px;
+  fill:#fff;
+}
